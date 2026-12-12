@@ -482,6 +482,15 @@ jobs:
           # 可选值: tickplus, tencent, akshare_sina, efinance, akshare_em, tickflow, tushare
           # 推荐 TickPlus；未显式配置顺序时，TICKPLUS_API_KEY 自动启用 tickplus 优先。
           REALTIME_SOURCE_PRIORITY: ${{ vars.REALTIME_SOURCE_PRIORITY }}
+          # 新闻时效性配置
+          NEWS_STRATEGY_PROFILE: 'medium'
+          NEWS_MAX_AGE_DAYS: '7'
+
+          # 基本面聚合配置
+          ENABLE_FUNDAMENTAL_PIPELINE: 'true'
+          FUNDAMENTAL_STAGE_TIMEOUT_SECONDS: '30.0'
+          FUNDAMENTAL_FETCH_TIMEOUT_SECONDS: '15.0'
+          FUNDAMENTAL_RETRY_MAX: '2'
           
         run: |
           # 解析自选股配置：
