@@ -491,6 +491,10 @@ jobs:
           FUNDAMENTAL_STAGE_TIMEOUT_SECONDS: '30.0'
           FUNDAMENTAL_FETCH_TIMEOUT_SECONDS: '15.0'
           FUNDAMENTAL_RETRY_MAX: '2'
+          # 中长期投资 Agent 分析策略
+          AGENT_MODE: 'true'
+          AGENT_SKILLS: 'growth_quality,expectation_repricing,event_driven'
+          AGENT_MAX_STEPS: '10'
           
         run: |
           # 解析自选股配置：
