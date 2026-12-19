@@ -59,12 +59,35 @@ jobs:
       - name: 创建必要目录
         run: |
           mkdir -p data logs reports
-      
+
+      - name: 下载私有历史数据库仓库
+        uses: actions/checkout@v6
+        with:
+          repository: jsfanfanfan/stock-analysis-history
+          token: ${{ secrets.HISTORY_REPO_TOKEN }}
+          path: history-store
+          ref: main
+          persist-credentials: false
+
+      - name: 恢复历史数据库
+        run: |
+          mkdir -p data
+          if [ -f history-store/stock_analysis.db ]; then
+            cp history-store/stock_analysis.db data/stock_analysis.db
+            echo "历史数据库恢复成功"
+          else
+            echo "首次运行，将创建历史数据库"
+          fi 
+          
       - name: 执行股票分析
         env:
           # ==========================================
           # AI 配置
           # ==========================================
+          DATABASE_PATH: './data/stock_analysis.db'
+          REPORT_INTEGRITY_ENABLED: 'true'
+          REPORT_INTEGRITY_RETRY: '1'
+          REPORT_HISTORY_COMPARE_N: '4'
           GENERATION_BACKEND: ${{ vars.GENERATION_BACKEND || secrets.GENERATION_BACKEND }}
           GENERATION_FALLBACK_BACKEND: ${{ vars.GENERATION_FALLBACK_BACKEND || secrets.GENERATION_FALLBACK_BACKEND || 'litellm' }}
           GENERATION_BACKEND_TIMEOUT_SECONDS: ${{ vars.GENERATION_BACKEND_TIMEOUT_SECONDS || secrets.GENERATION_BACKEND_TIMEOUT_SECONDS }}
@@ -614,6 +637,47 @@ jobs:
             python main.py --no-market-review $FORCE_RUN_ARG
           else
             python main.py $FORCE_RUN_ARG
+          fi
+
+      - name: 备份并同步历史数据库
+        if: success() && github.ref == 'refs/heads/main'
+        env:
+          HISTORY_TOKEN: ${{ secrets.HISTORY_REPO_TOKEN }}
+        run: |
+          python - <<'PY'
+          import sqlite3
+          import os
+
+          source = sqlite3.connect(
+              "file:data/stock_analysis.db?mode=ro", uri=True
+          )
+          temp = "history-store/stock_analysis.tmp"
+          target = sqlite3.connect(temp)
+
+          try:
+              source.backup(target)
+              if target.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                  raise RuntimeError("数据库完整性检查失败")
+          finally:
+              target.close()
+              source.close()
+
+          os.replace(temp, "history-store/stock_analysis.db")
+          PY
+
+          cd history-store
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stock_analysis.db
+
+          if git diff --cached --quiet; then
+            echo "历史数据库无变化"
+          else
+            git commit -m "Update stock analysis history"
+            AUTH=$(printf 'x-access-token:%s' "$HISTORY_TOKEN" | base64 -w0)
+            echo "::add-mask::$AUTH"
+            git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" push origin HEAD:main
+            echo "历史数据库同步成功"
           fi
       
       - name: 上传分析报告
