@@ -495,7 +495,6 @@ jobs:
           AGENT_MODE: 'true'
           AGENT_SKILLS: 'growth_quality,expectation_repricing,event_driven'
           AGENT_MAX_STEPS: '10'
-          PER_STOCK_TIMEOUT_SECONDS: '900'
           
         run: |
           # 解析自选股配置：
