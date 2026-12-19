@@ -1694,7 +1694,7 @@ class Config:
     
     # === 系统配置 ===
     max_workers: int = 3  # 低并发防封禁
-    per_stock_timeout_seconds: int = 300  # 单股超时隔离上限（秒，0 表示不限时）
+    per_stock_timeout_seconds: int = 900  # 单股超时隔离上限（秒，0 表示不限时）
     debug: bool = False
     http_proxy: Optional[str] = None  # HTTP 代理 (例如: http://127.0.0.1:10809)
     https_proxy: Optional[str] = None # HTTPS 代理
