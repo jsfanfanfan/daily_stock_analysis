@@ -400,8 +400,8 @@ A Flex Web Service token can only download pre-configured Flex reports; it canno
 | `FUTU_PRIORITY` | Numeric priority for Futu data source (lower tries earlier; default `2`). US daily K-lines and US realtime quotes share the same numeric priority ordering against other `*_PRIORITY` values (default `2` shares the Finnhub tier and runs after Finnhub); when Longbridge is preferred (`LONGBRIDGE_*`), Longbridge remains pinned first for US quotes and Futu runs after it. Raising this value (e.g. `99`) demotes Futu to the end of both US daily and realtime chains. HK realtime is still governed by `FUTU_HK_REALTIME_SOURCE_PRIORITY` and A-share realtime by `REALTIME_SOURCE_PRIORITY` (unaffected by this value). When OpenD is configured it covers HK, SH/SZ A-shares, and US; when unconfigured Futu is skipped with unchanged legacy routing. | `2` | Optional |
 | `ENABLE_REALTIME_QUOTE` | Enable real-time quotes (if disabled, uses historical closing prices for analysis) | `true` | Optional |
 | `ENABLE_REALTIME_TECHNICAL_INDICATORS` | Intraday real-time technicals: Calculate MA5/MA10/MA20 and bull trends using real-time prices when enabled (Issue #234); uses yesterday's close if disabled. | `true` | Optional |
-| `ENABLE_CHIP_DISTRIBUTION` | Enable chip distribution analysis (this API is unstable, recommended to disable for cloud deployment). GitHub Actions users must set `ENABLE_CHIP_DISTRIBUTION=true` in Repository Variables to enable; disabled by default in workflows. | `true` | Optional |
-| `ENABLE_EASTMONEY_PATCH` | Eastmoney API patch: Recommended to set to `true` when Eastmoney APIs fail frequently (e.g., RemoteDisconnected, connection closed). Injects NID tokens and random User-Agents to reduce rate limiting probability. | `false` | Optional |
+| `ENABLE_CHIP_DISTRIBUTION` | Daily Actions enables chip distribution by default. Set the variable to false if unstable. | `true` | Optional |
+| `ENABLE_EASTMONEY_PATCH` | Eastmoney API patch: Recommended to set to `true` when Eastmoney APIs fail frequently (e.g., RemoteDisconnected, connection closed). Injects NID tokens and random User-Agents to reduce rate limiting probability. | `false` (daily Actions: `true`) | Optional |
 | `REALTIME_SOURCE_PRIORITY` | Realtime quote priority (comma-separated). Actions leaves this empty when the Variable is unset, letting runtime select TickPlus / Tushare / free sources from configured keys. Explicit overrides are preserved; add `tickflow` explicitly to use TickFlow realtime quotes | See .env.example | Optional |
 | `ENABLE_FUNDAMENTAL_PIPELINE` | Master switch for fundamental aggregation; when disabled, returns `not_supported` block only, without altering the original analysis pipeline. | `true` | Optional |
 | `FUNDAMENTAL_STAGE_TIMEOUT_SECONDS` | Total latency budget for the fundamental stage (seconds) | `8.0` | Optional |
@@ -480,6 +480,8 @@ Implementation: the review prompt asks the LLM to append one ```json structured 
 | `RUN_IMMEDIATELY` | Run once immediately for non-scheduler startup; also acts as the legacy fallback when `SCHEDULE_RUN_IMMEDIATELY` is unset | `true` |
 | `LOG_DIR` | Log directory | `./logs` |
 | `SAVE_CONTEXT_SNAPSHOT` | Persist analysis-history `context_snapshot`. When false, new history records do not save enhanced_context, market_phase_summary, AnalysisContextPack overview, or diagnostic snapshots, but current-run prompt summaries remain enabled | `true` |
+
+Daily Actions defaults to 900 seconds per stock and `LLM_TEMPERATURE=0.3`. Real-time quotes, real-time indicators and daily market context are enabled. Local news auto-fetch (`NEWS_INTEL_AUTO_FETCH_ENABLED`) remains opt-in. Variables take precedence over Secrets for these settings.
 
 `PER_STOCK_TIMEOUT_SECONDS` applies to batch runs from the CLI, daily GitHub Actions, scheduled analysis, and Bot batch commands. Interactive Web and Desktop requests run individual analyses through the API task queue.
 
